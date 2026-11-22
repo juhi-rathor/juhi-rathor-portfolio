@@ -1,0 +1,17 @@
+{
+  "name": "juhi-rathor-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolio full-stack application",
+  "scripts": {
+    "server": "npm run dev --prefix backend",
+    "client": "npm run dev --prefix frontend",
+    "dev": "concurrently \"npm run server\" \"npm run client\""
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
