@@ -3,9 +3,17 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import nodemailer from 'nodemailer';
+import dns from 'dns';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import Message from './models/Message.js';
+
+// Ensure reliable DNS resolution for MongoDB SRV records across networks
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+} catch {
+  // Use system default DNS
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
