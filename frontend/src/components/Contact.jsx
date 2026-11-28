@@ -72,41 +72,28 @@ export default function Contact() {
     e.preventDefault();
     setStatus({ submitting: true, success: false, error: null });
 
-    const formElement = e.target;
-    const dataToSend = new FormData(formElement);
-    dataToSend.append("access_key", "c30ca69f-5cbf-48ff-9f84-3db6edb0468a");
-
     try {
-      // 1. Dispatch directly to Web3Forms using official FormData standard
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: dataToSend
-      });
-
-      const result = await response.json().catch(() => null);
-
-      // 2. Parallel backup sync to MongoDB Atlas via Express Backend
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-      fetch(`${API_BASE_URL}/api/contact`, {
+      const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://juhi-rathor-portfolio.onrender.com';
+      const response = await fetch(`${API_BASE_URL}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
-      }).catch((err) => console.warn('Backend DB sync note:', err.message));
+      });
 
-      if (response.ok && result?.success) {
+      const data = await response.json().catch(() => null);
+
+      if (response.ok && data?.success) {
         setStatus({ submitting: false, success: true, error: null });
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        const errorMsg = result?.message || 'Failed to dispatch email via Web3Forms.';
-        console.error('Web3Forms Error Response:', result);
-        setStatus({ submitting: false, success: false, error: `Web3Forms: ${errorMsg}` });
+        const errorMsg = data?.message || 'Failed to deliver message. Please try again or email directly.';
+        setStatus({ submitting: false, success: false, error: errorMsg });
       }
-    } catch (err) {
-      console.error('Submission error:', err);
+    } catch {
       setStatus({
         submitting: false,
         success: false,
-        error: 'Network error. Please try again or email directly to iamjuhirathor@gmail.com'
+        error: 'Unable to reach backend server. Please email directly to iamjuhirathor@gmail.com'
       });
     }
   };
