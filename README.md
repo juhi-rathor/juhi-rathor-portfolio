@@ -14,7 +14,7 @@
 
 **A modern, responsive, full-stack personal portfolio showcasing web engineering projects, technical skills, and seamless contact integration.**
 
-[Explore Live Demo](https://juhi-rathor.github.io/juhi-rathor-portfolio/) &bull; [Report Bug](https://github.com/juhi-rathor/juhi-rathor-portfolio/issues) &bull; [Request Feature](https://github.com/juhi-rathor/juhi-rathor-portfolio/issues)
+[Explore Live Demo](https://juhi-rathor-portfolio.vercel.app) &bull; [Report Bug](https://github.com/juhi-rathor/juhi-rathor-portfolio/issues) &bull; [Request Feature](https://github.com/juhi-rathor/juhi-rathor-portfolio/issues)
 
 </div>
 
