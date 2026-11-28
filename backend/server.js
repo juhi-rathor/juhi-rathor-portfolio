@@ -65,7 +65,10 @@ if (isEmailConfigured) {
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS.replace(/\s+/g, '') // Removes any accidental spaces from Google 16-char password
-    }
+    },
+    connectionTimeout: 4000,
+    greetingTimeout: 4000,
+    socketTimeout: 4000
   });
   console.log(`📧 Nodemailer configured for: ${process.env.EMAIL_USER}`);
 
@@ -149,50 +152,49 @@ app.post('/api/contact', async (req, res) => {
       });
     }
 
-    // B. Send Email Notification via Nodemailer (if configured)
+    // B. Send Email Notification via Nodemailer asynchronously in background (non-blocking)
     if (transporter) {
-      try {
-        const recipientEmail = process.env.EMAIL_TO || process.env.EMAIL_USER;
-        const mailOptions = {
-          from: `"Portfolio Contact Form" <${process.env.EMAIL_USER}>`,
-          to: recipientEmail,
-          replyTo: email, // Direct reply button goes to the sender!
-          subject: `💼 New Portfolio Message from ${name}: ${subject || 'Inquiry'}`,
-          html: `
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #38bdf8; border-radius: 16px; background-color: #0b0f19; color: #f1f5f9;">
-              <h2 style="color: #38bdf8; margin-top: 0; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">New Portfolio Contact Inquiry</h2>
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-                <tr>
-                  <td style="padding: 8px 0; color: #94a3b8; font-weight: 600; width: 90px;">Name:</td>
-                  <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${name}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #94a3b8; font-weight: 600;">Email:</td>
-                  <td style="padding: 8px 0;"><a href="mailto:${email}" style="color: #38bdf8; text-decoration: none;">${email}</a></td>
-                </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #94a3b8; font-weight: 600;">Subject:</td>
-                  <td style="padding: 8px 0; color: #ffffff;">${subject || 'Portfolio Inquiry'}</td>
-                </tr>
-              </table>
-              <div style="background-color: #111827; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 16px; margin: 16px 0;">
-                <p style="margin: 0; color: #e2e8f0; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${message}</p>
-              </div>
-              <p style="font-size: 12px; color: #64748b; margin-top: 24px; text-align: center;">
-                Sent via Juhi Rathor's Portfolio Contact Form &bull; ${new Date().toLocaleString()}
-              </p>
+      const recipientEmail = process.env.EMAIL_TO || process.env.EMAIL_USER;
+      const mailOptions = {
+        from: `"Portfolio Contact Form" <${process.env.EMAIL_USER}>`,
+        to: recipientEmail,
+        replyTo: email, // Direct reply button goes to the sender!
+        subject: `💼 New Portfolio Message from ${name}: ${subject || 'Inquiry'}`,
+        html: `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #38bdf8; border-radius: 16px; background-color: #0b0f19; color: #f1f5f9;">
+            <h2 style="color: #38bdf8; margin-top: 0; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">New Portfolio Contact Inquiry</h2>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+              <tr>
+                <td style="padding: 8px 0; color: #94a3b8; font-weight: 600; width: 90px;">Name:</td>
+                <td style="padding: 8px 0; color: #ffffff; font-weight: bold;">${name}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #94a3b8; font-weight: 600;">Email:</td>
+                <td style="padding: 8px 0;"><a href="mailto:${email}" style="color: #38bdf8; text-decoration: none;">${email}</a></td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #94a3b8; font-weight: 600;">Subject:</td>
+                <td style="padding: 8px 0; color: #ffffff;">${subject || 'Portfolio Inquiry'}</td>
+              </tr>
+            </table>
+            <div style="background-color: #111827; border-left: 4px solid #38bdf8; border-radius: 8px; padding: 16px; margin: 16px 0;">
+              <p style="margin: 0; color: #e2e8f0; font-size: 15px; line-height: 1.6; white-space: pre-wrap;">${message}</p>
             </div>
-          `
-        };
+            <p style="font-size: 12px; color: #64748b; margin-top: 24px; text-align: center;">
+              Sent via Juhi Rathor's Portfolio Contact Form &bull; ${new Date().toLocaleString()}
+            </p>
+          </div>
+        `
+      };
 
-        await transporter.sendMail(mailOptions);
+      transporter.sendMail(mailOptions).then(() => {
         console.log(`✉️ Email successfully dispatched to ${recipientEmail}`);
-      } catch (mailErr) {
-        console.error('❌ Nodemailer failed to send email:', mailErr.message);
-        // Do not crash or block response — message is already logged/saved
-      }
+      }).catch((mailErr) => {
+        console.warn('⚠️ Nodemailer background notice:', mailErr.message);
+      });
     }
 
+    // Immediately return success response to user!
     return res.status(200).json({
       success: true,
       message: 'Thank you! Your message has been received successfully.'
