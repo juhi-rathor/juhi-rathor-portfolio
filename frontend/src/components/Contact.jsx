@@ -73,7 +73,7 @@ export default function Contact() {
     setStatus({ submitting: true, success: false, error: null });
 
     try {
-      const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://juhi-rathor-portfolio.onrender.com';
+      const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
       const response = await fetch(`${API_BASE_URL}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -86,14 +86,14 @@ export default function Contact() {
         setStatus({ submitting: false, success: true, error: null });
         setFormData({ name: '', email: '', subject: '', message: '' });
       } else {
-        const errorMsg = data?.message || 'Failed to deliver message. Please try again or email directly.';
+        const errorMsg = data?.message || 'Failed to send message. Please try again or email directly.';
         setStatus({ submitting: false, success: false, error: errorMsg });
       }
     } catch {
       setStatus({
         submitting: false,
         success: false,
-        error: 'Unable to reach backend server. Please email directly to iamjuhirathor@gmail.com'
+        error: 'Network error. Please try again or email directly to iamjuhirathor@gmail.com'
       });
     }
   };
